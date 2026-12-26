@@ -1,0 +1,24 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #f2f4f3; color: #16211c; }
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { font-size: 1.3rem; }
+h2 { font-size: 1.05rem; }
+.live { color: #0a7a3d; }
+.reconnecting { color: #a35c00; }
+.score { background: #0f3d2a; color: white; border-radius: 12px; padding: 16px; text-align: center; }
+.score strong { font-size: 3rem; display: block; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+button { padding: 10px 14px; border: 1px solid #0f3d2a; border-radius: 8px; background: white; color: #0f3d2a; cursor: pointer; }
+button[aria-current] { background: #0f3d2a; color: white; }
+button:focus-visible, input:focus-visible { outline: 3px solid #e59f00; }
+.row, form { display: flex; gap: 8px; flex-wrap: wrap; }
+form { flex-direction: column; margin-top: 8px; }
+label { display: flex; flex-direction: column; gap: 4px; }
+input { padding: 10px; border: 1px solid #8a9a92; border-radius: 8px; font-size: 1rem; }
+.feed, .chat { list-style: none; padding: 0; }
+.feed li { display: flex; gap: 12px; align-items: center; background: white; padding: 10px; border-radius: 8px; margin-bottom: 6px; }
+.chip { min-width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #e3e8e5; font-weight: 700; }
+.chip.big { background: #1c7c54; color: white; }
+.chip.out { background: #b3261e; color: white; }
+.chat li { padding: 4px 0; overflow-wrap: anywhere; }
+[role='alert'] { color: #b3261e; }
