@@ -3,7 +3,7 @@
 A real-time cricket match centre: a looping demo match, live scoreboard and ball feed over WebSocket,
 over-by-over predictions with a leaderboard, moderated fan chat and "Ask the match".
 
-Live link: _add after deploying_
+Live link: https://krikbuzz-live-iyem.onrender.com
 
 ## Setup
 Needs Node 22.9+ and PostgreSQL.
