@@ -19,6 +19,8 @@ Tests: `TEST_DATABASE_URL=... npm test`. Use a throwaway database, because tests
 ## Test logins
 The accounts are created at startup from `ADMIN_*` and `FAN_*` environment variables.
 - Admin: admin@krikbuzz.demo 
+- ADMIN_PASSWORD : 147ccf0e518ade12dc9a68b2926f7893
+- FAN_EMAIL : fan@krikbuzz.demo
 - Fan: fe7eef2ed73f2ff77cf1fb0bdfff8f3f
 
 
