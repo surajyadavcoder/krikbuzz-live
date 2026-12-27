@@ -22,3 +22,6 @@ input { padding: 10px; border: 1px solid #8a9a92; border-radius: 8px; font-size:
 .chip.out { background: #b3261e; color: white; }
 .chat li { padding: 4px 0; overflow-wrap: anywhere; }
 [role='alert'] { color: #b3261e; }
+.summary { background: #fff4d6; border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+.summary summary { cursor: pointer; font-weight: 600; }
+.score { background: linear-gradient(135deg, #0f3d2a, #1c7c54); box-shadow: 0 4px 14px rgb(15 61 42 / 25%); }

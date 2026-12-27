@@ -3,6 +3,7 @@ const store = require('./store');
 const hub = require('./hub');
 const predictions = require('./predictions');
 const commentary = require('./commentary');
+const { summarise } = require('./summary');
 
 async function createSimulator(matchId) {
   let last = await store.lastBall(matchId); // { data, state } of the newest ball
@@ -23,6 +24,7 @@ async function createSimulator(matchId) {
     last = started;
     hub.broadcast(matchId, ball);
     addAiCommentary(ball); // deliberately not awaited: AI must never delay the feed
+    if (result.state.done) addSummary(ball); // not awaited either
     if (await predictions.scoreFinishedOver(matchId, ball, result.state)) {
       hub.publish(matchId, { type: 'leaderboard', leaderboard: await predictions.leaderboard(matchId) });
     }
@@ -44,6 +46,17 @@ async function createSimulator(matchId) {
       console.error('commentary failed', e.message);
     } finally {
       aiBusy = false;
+    }
+  }
+
+  async function addSummary(lastOfInnings) {
+    try {
+      const balls = await store.gameBalls(matchId, lastOfInnings.game);
+      const summary = await summarise(balls.filter((b) => b.innings === lastOfInnings.innings));
+      await store.saveSummary(matchId, lastOfInnings.seq, summary);
+      hub.publish(matchId, { type: 'summary', ...summary });
+    } catch (e) {
+      console.error('summary failed', e.message);
     }
   }
 

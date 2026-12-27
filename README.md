@@ -35,7 +35,10 @@ _Add the demo emails and passwords you set on the live server here._
 | M5 chat, rate limit, moderation | Done; AI moderation needs an LLM key, a word list works without it |
 | M6 commentary and Ask | Done; AI commentary only while someone is watching and quota allows, otherwise a template line |
 | M7 responsive UI | Done (basic) |
-| G1 Redis fan-out, G2 innings summary, bonus items | Not done |
+| G2 innings summary | Done; highlights computed by code, AI rewords them |
+| Bonus: offline scorecard (PWA) | Done |
+| Bonus: voice "Ask the match" | Done in browsers with speech recognition |
+| G1 Redis fan-out, push notifications | Not done |
 
 ## AI usage log
 | Tool | Used for |

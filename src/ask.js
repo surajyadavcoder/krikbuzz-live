@@ -98,4 +98,4 @@ async function ask(question, balls) {
   return answerFor(await detectIntent(question, player), balls, player);
 }
 
-module.exports = { ask, answerFor, keywordIntent, REFUSAL };
+module.exports = { stats, leaders, ask, answerFor, keywordIntent, REFUSAL };

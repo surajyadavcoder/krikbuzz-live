@@ -71,6 +71,13 @@ test('API contract and realtime', { skip: !process.env.TEST_DATABASE_URL && 'set
     assert.match(await ask('who will win?'), /can't answer/);
   });
 
+  await t.test('summary appears when an innings ends', async () => {
+    while (!sim.current().state.done) await sim.bowl();
+    await new Promise((r) => setTimeout(r, 500));
+    const { body } = await call('GET', '/api/matches/demo/summary');
+    assert.equal(body.summary.highlights.length, 3);
+  });
+
   await t.test('50 clients get every ball in order after reconnecting', async () => {
     const from = sim.current().data.seq;
     const clients = Array.from({ length: 50 }, () => {

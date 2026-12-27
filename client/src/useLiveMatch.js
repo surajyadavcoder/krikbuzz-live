@@ -1,9 +1,19 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
 
+// The last scorecard is kept on the phone, so it still shows without a network.
+function savedBalls() {
+  try {
+    return JSON.parse(localStorage.getItem('balls')) || [];
+  } catch {
+    return [];
+  }
+}
+
 // Keeps balls, chat and leaderboard live. On disconnect it reconnects and sends the last seq it has.
 export function useLiveMatch() {
-  const [balls, setBalls] = useState([]);
+  const [balls, setBalls] = useState(savedBalls);
+  const [summary, setSummary] = useState(null);
   const [chat, setChat] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
   const [status, setStatus] = useState('loading');
@@ -16,6 +26,7 @@ export function useLiveMatch() {
     let retry = 1000;
 
     const refresh = () => {
+      api('/matches/demo/summary').then((d) => setSummary(d.summary)).catch(() => {});
       api('/matches/demo/chat').then((d) => setChat(d.messages)).catch(() => {});
       api('/matches/demo/leaderboard').then((d) => setLeaderboard(d.leaderboard)).catch(() => {});
     };
@@ -25,6 +36,7 @@ export function useLiveMatch() {
         if (lastSeq === null) {
           const { matches } = await api('/matches');
           lastSeq = Math.max(0, matches[0].seq - 30); // show the recent overs, not the whole history
+          setBalls([]); // fresh balls replace the saved ones
         }
       } catch {
         return again();
@@ -44,6 +56,8 @@ export function useLiveMatch() {
           setBalls((old) => [msg, ...old].slice(0, 60));
         } else if (msg.type === 'commentary') {
           setBalls((old) => old.map((b) => (b.seq === msg.seq ? { ...b, commentary: msg.commentary } : b)));
+        } else if (msg.type === 'summary') {
+          setSummary(msg);
         } else if (msg.type === 'chat') {
           setChat((old) => [...old, msg].slice(-50));
         } else if (msg.type === 'leaderboard') {
@@ -68,5 +82,13 @@ export function useLiveMatch() {
     };
   }, []);
 
-  return { balls, chat, leaderboard, status };
+  useEffect(() => {
+    try {
+      if (balls.length) localStorage.setItem('balls', JSON.stringify(balls.slice(0, 30)));
+    } catch {
+      /* storage full or blocked: offline view is skipped */
+    }
+  }, [balls]);
+
+  return { summary, balls, chat, leaderboard, status };
 }

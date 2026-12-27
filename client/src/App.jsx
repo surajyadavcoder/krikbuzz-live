@@ -13,7 +13,7 @@ const load = () => {
 export default function App() {
   const [session, setSession] = useState(load);
   const [tab, setTab] = useState('feed');
-  const { balls, chat, leaderboard, status } = useLiveMatch();
+  const { summary, balls, chat, leaderboard, status } = useLiveMatch();
 
   const saveSession = (s) => {
     setSession(s);
@@ -34,6 +34,7 @@ export default function App() {
         <span role="status" className={status}>{status === 'live' ? '● Live' : status === 'loading' ? 'Connecting…' : 'Reconnecting…'}</span>
       </header>
       <Scoreboard ball={balls[0]} />
+      {summary && <Summary summary={summary} />}
       <nav>
         {Object.entries(tabs).map(([key, label]) => (
           <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>{label}</button>
@@ -58,6 +59,36 @@ function Scoreboard({ ball }) {
       <div>Overs {s.overs} · Run rate {s.runRate}{s.target ? ` · Target ${s.target}` : ''}</div>
     </section>
   );
+}
+
+function Summary({ summary }) {
+  const s = summary.score;
+  return (
+    <details className="summary">
+      <summary>Last innings: {s.batting} {s.runs}/{s.wickets} in {s.overs} overs</summary>
+      <ul>{summary.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
+    </details>
+  );
+}
+
+// Browser speech recognition (Chrome, Edge, Safari). The button is hidden where it is missing.
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function VoiceButton({ onHeard, onError }) {
+  const [listening, setListening] = useState(false);
+  if (!Speech) return null;
+
+  function listen() {
+    const recognition = new Speech();
+    recognition.lang = 'en-IN';
+    recognition.onresult = (e) => onHeard(e.results[0][0].transcript);
+    recognition.onerror = () => onError('Could not hear you. Allow the microphone and try again.');
+    recognition.onend = () => setListening(false);
+    setListening(true);
+    recognition.start();
+  }
+
+  return <button type="button" onClick={listen} disabled={listening}>{listening ? 'Listening…' : '🎤 Ask by voice'}</button>;
 }
 
 function Feed({ balls }) {
@@ -166,12 +197,17 @@ function Chat({ session, messages }) {
 function Ask({ session }) {
   const [answer, setAnswer] = useState('');
   if (!session) return <p>Log in to ask the match.</p>;
+  const ask = async (question) => setAnswer((await api('/matches/demo/ask', { token: session.token, body: { question } })).answer);
   return (
     <section>
       <TextForm
         label="Ask the match, e.g. who is the top scorer?"
         button="Ask"
-        onSend={async (question) => setAnswer((await api('/matches/demo/ask', { token: session.token, body: { question } })).answer)}
+        onSend={ask}
+      />
+      <VoiceButton
+        onHeard={(question) => ask(question).then(() => {}, (e) => setAnswer(e.message))}
+        onError={setAnswer}
       />
       <p aria-live="polite">{answer}</p>
     </section>

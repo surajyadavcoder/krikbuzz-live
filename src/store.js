@@ -48,6 +48,16 @@ async function saveCommentary(matchId, seq, commentary) {
   await query("UPDATE balls SET data = data || jsonb_build_object('commentary', $3::text) WHERE match_id = $1 AND seq = $2", [matchId, seq, commentary]);
 }
 
+async function saveSummary(matchId, seq, summary) {
+  await query("UPDATE balls SET data = data || jsonb_build_object('summary', $3::jsonb) WHERE match_id = $1 AND seq = $2", [matchId, seq, JSON.stringify(summary)]);
+}
+
+// The newest finished innings, stored on its last ball.
+async function latestSummary(matchId) {
+  const { rows } = await query("SELECT data->'summary' AS summary FROM balls WHERE match_id = $1 AND data ? 'summary' ORDER BY seq DESC LIMIT 1", [matchId]);
+  return rows[0]?.summary || null;
+}
+
 async function ballsAfter(matchId, since) {
   const { rows } = await query('SELECT data FROM balls WHERE match_id = $1 AND seq > $2 ORDER BY seq', [matchId, since]);
   return rows.map((r) => r.data);
@@ -68,4 +78,4 @@ async function prune() {
   await query("DELETE FROM balls WHERE created_at < now() - interval '1 day'");
 }
 
-module.exports = { pool, query, init, saveBall, saveCommentary, ballsAfter, gameBalls, lastBall, prune };
+module.exports = { pool, query, init, saveBall, saveCommentary, saveSummary, latestSummary, ballsAfter, gameBalls, lastBall, prune };

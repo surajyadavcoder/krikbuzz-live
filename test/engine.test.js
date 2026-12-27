@@ -43,3 +43,13 @@ test('an invented number is rejected', () => {
   assert.equal(onlyKnownNumbers('A huge 6!', { runs: 6 }), true);
   assert.equal(onlyKnownNumbers('His 50 comes up!', { runs: 6 }), false);
 });
+
+const { summarise } = require('../src/summary');
+
+test('innings summary has three highlights computed from the balls', async () => {
+  delete process.env.LLM_API_KEY;
+  const { ball: b } = applyBall(newInnings(1, 1), ball(6));
+  const summary = await summarise([b]);
+  assert.equal(summary.highlights.length, 3);
+  assert.match(summary.highlights[0], /Arjun with 6 runs/);
+});

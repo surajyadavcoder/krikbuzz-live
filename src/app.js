@@ -95,6 +95,10 @@ function createApp(simulator) {
     res.json({ leaderboard: await predictions.leaderboard(req.params.id) });
   }));
 
+  app.get('/api/matches/:id/summary', route(async (req, res) => {
+    res.json({ summary: await store.latestSummary(req.params.id) });
+  }));
+
   app.get('/api/matches/:id/chat', route(async (req, res) => {
     const { rows } = await store.query(
       'SELECT c.id, u.name, c.text FROM chat c JOIN users u ON u.id = c.user_id WHERE c.match_id = $1 ORDER BY c.id DESC LIMIT 50',
