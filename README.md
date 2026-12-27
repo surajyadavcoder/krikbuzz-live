@@ -18,7 +18,9 @@ Tests: `TEST_DATABASE_URL=... npm test`. Use a throwaway database, because tests
 
 ## Test logins
 The accounts are created at startup from `ADMIN_*` and `FAN_*` environment variables.
-_Add the demo emails and passwords you set on the live server here._
+- Admin: admin@krikbuzz.demo 
+- Fan: fe7eef2ed73f2ff77cf1fb0bdfff8f3f
+
 
 ## Deploy (one web service)
 - Build: `npm install && npm run build`
